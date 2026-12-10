@@ -1,8 +1,8 @@
-import babel from 'rollup-plugin-babel';
-import filesize from 'rollup-plugin-filesize';
-import { terser } from 'rollup-plugin-terser';
+import { readFileSync } from 'node:fs';
+import { babel } from '@rollup/plugin-babel';
+import terser from '@rollup/plugin-terser';
 
-import { name } from './package.json';
+const { name } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -18,5 +18,5 @@ export default {
     { file: `${destBase}.amd${destExtension}`, format: 'amd', name },
     { file: `${destBase}.browser${destExtension}`, format: 'iife', name },
   ],
-  plugins: [babel({}), isProduction && terser(), filesize()].filter(Boolean),
+  plugins: [babel({ babelHelpers: 'bundled' }), isProduction && terser()].filter(Boolean),
 };
